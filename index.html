@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>⭐ النجمة السحرية ⭐</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+height:100vh;
+overflow:hidden;
+font-family:Arial;
+color:white;
+text-align:center;
+background:linear-gradient(135deg,#050019,#6b1cff,#ff5fa2);
+}
+
+.screen{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+h1{
+font-size:45px;
+text-shadow:0 0 30px white;
+}
+
+button{
+padding:16px 45px;
+border:0;
+border-radius:40px;
+font-size:22px;
+color:white;
+background:linear-gradient(45deg,#ff5fa2,#7b2cff);
+}
+
+#game{
+display:none;
+}
+
+#info{
+position:absolute;
+top:20px;
+font-size:22px;
+}
+
+.star{
+position:absolute;
+font-size:40px;
+animation:fall linear;
+cursor:pointer;
+}
+
+@keyframes fall{
+from{transform:translateY(-80px)}
+to{transform:translateY(110vh)}
+}
+
+.bg{
+position:absolute;
+color:white;
+animation:twinkle 3s infinite alternate;
+}
+
+@keyframes twinkle{
+from{opacity:.2}
+to{opacity:1}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="menu" class="screen">
+<h1>⭐ النجمة السحرية ⭐</h1>
+<p>اجمع النجوم واربح</p>
+<button onclick="startGame()">ابدأ 🎮</button>
+</div>
+
+<div id="game" class="screen">
+<div id="info"></div>
+</div>
+
+<audio id="music" loop>
+<source src="https://cdn.pixabay.com/audio/2022/10/25/audio_9468c8d2f2.mp3">
+</audio>
+
+<audio id="click">
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_7a4f7d7b7f.mp3">
+</audio>
+
+<script>
+
+let score=0;
+let level=1;
+let lives=3;
+let playing=false;
+
+function startGame(){
+document.getElementById("menu").style.display="none";
+document.getElementById("game").style.display="flex";
+playing=true;
+document.getElementById("music").play();
+createBackground();
+update();
+createStar();
+}
+
+function update(){
+document.getElementById("info").innerHTML=
+"⭐ "+score+" | ❤️ "+lives+" | 🏆 "+level;
+}
+
+function createBackground(){
+for(let i=0;i<40;i++){
+let s=document.createElement("div");
+s.className="bg";
+s.innerHTML="✦";
+s.style.left=Math.random()*100+"%";
+s.style.top=Math.random()*100+"%";
+document.body.appendChild(s);
+}
+}
+
+function createStar(){
+
+if(!playing)return;
+
+let star=document.createElement("div");
+star.className="star";
+
+let rare=Math.random()<0.15;
+star.innerHTML=rare?"💎":"⭐";
+
+star.style.left=Math.random()*90+"%";
+star.style.animationDuration=(3-level*.1)+"s";
+
+document.body.appendChild(star);
+
+let taken=false;
+
+star.onclick=function(){
+
+if(taken)return;
+
+taken=true;
+score+=rare?5:1;
+
+document.getElementById("click").play();
+
+if(score%10===0) level++;
+
+update();
+star.remove();
+createStar();
+
+};
+
+setTimeout(()=>{
+
+if(!taken){
+
+lives--;
+update();
+star.remove();
+
+if(lives<=0){
+endGame();
+return;
+}
+
+}
+
+createStar();
+
+},4000);
+
+}
+
+function endGame(){
+
+playing=false;
+
+document.getElementById("game").innerHTML=
+`
+<h1>✨ انتهت اللعبة ✨</h1>
+<h2>نتيجتك: ${score}</h2>
+<button onclick="location.reload()">إعادة اللعب</button>
+`;
+
+}
+
+</script>
+
+</body>
+  </html>
